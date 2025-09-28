@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Crime Prediction & Recording</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #161b22;
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      border-bottom: 2px solid #30363d;
+    }
+    main {
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+    }
+    section {
+    flex: 1;
+    background: #161b22;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 0 15px rgba(31, 111, 235, 0.4);
+    min-height: 300px;
+  }
+
+  h2 {
+    font-size: 20px;
+    border-bottom: 2px solid #30363d;
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+    color: #58a6ff;
+  }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+    select, input, textarea, button {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #21262d;
+      color: #e6edf3;
+    }
+    button {
+      background: #1f6feb;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #388bfd;
+    }
+   .block {
+  background: rgba(30, 30, 40, 0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(100, 100, 255, 0.2);
+  padding: 18px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.block:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 6px 25px rgba(50, 150, 255, 0.6);
+}
+
+.block-header {
+  background: linear-gradient(90deg, #2563eb, #9333ea);
+  color: #fff;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.block-body p {
+  margin: 8px 0;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.block-body p b {
+  min-width: 130px;
+  color: #60a5fa;
+}
+
+.block-footer {
+  margin-top: 14px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(40, 40, 60, 0.7);
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.block-footer b {
+  color: #a78bfa;
+}
+
+  .block:nth-child(even) {
+    background: #1b1f24;
+  }
+   #prediction {
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  .status-low {
+    background: #238636;
+    color: #fff;
+  }
+  .status-moderate {
+    background: #d29922;
+    color: #fff;
+  }
+  .status-high {
+    background: #f85149;
+    color: #fff;
+  }
+
+  canvas {
+    margin-top: 20px;
+    background: #0d1117;
+    border-radius: 12px;
+    padding: 15px;
+    width: 100% !important;
+    height: 280px !important;
+  }
+
+
+/* Responsive Design */
+    @media (max-width: 1024px) {
+      main {
+        flex-direction: column;
+      }
+    }
+    @media (max-width: 600px) {
+      header {
+        font-size: 20px;
+        padding: 15px;
+      }
+      section {
+        padding: 18px;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      label, select, input, textarea, button {
+        font-size: 13px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <header>Crime Prediction & Recording using ML + Blockchain</header>
+
+  <main>
+    <!-- Crime Reporting Form -->
+    <section>
+      <h2>Report a Crime</h2>
+      <form id="crimeForm">
+        <label>Crime Category:</label>
+        <select id="crimeCategory" required>
+          <option value="">--Select--</option>
+          <option value="Property">Property Crime</option>
+          <option value="Violent">Violent Crime</option>
+        </select>
+
+        <label>Crime Type:</label>
+        <select id="crimeType" required>
+          <option value="">--Select--</option>
+        </select>
+
+        <label>Location & Area of Crime:</label>
+        <input type="text" id="location" placeholder="Enter location" required>
+
+       <label>Crime Date/Time:</label>
+       <input type="datetime-local" id="crimeDateTime" required>
+
+
+        <label>Description:</label>
+        <textarea id="description" rows="3" placeholder="Enter details" required></textarea>
+
+        <button type="submit">Submit Report</button>
+      </form>
+    </section>
+
+    <!-- Blockchain Records -->
+    <section>
+      <h2>Crime Records (Blockchain)</h2>
+      <div id="blockchain"></div>
+    </section>
+
+    <!-- Dashboard -->
+    <section>
+      <h2>Dashboard</h2>
+      <p><b>Prediction:</b> <span id="prediction">No data yet</span></p>
+      <canvas id="crimeChart" width="300" height="200"></canvas>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // --- Crime Type Options ---
+    const crimeOptions = {
+      Property: ["Burglary", "Theft", "Shoplifting"],
+      Violent: ["Murder", "Kidnapping", "Sexual Assault"]
+    };
+
+    const categorySelect = document.getElementById("crimeCategory");
+    const typeSelect = document.getElementById("crimeType");
+
+    categorySelect.addEventListener("change", () => {
+      typeSelect.innerHTML = "<option value=''>--Select--</option>";
+      if (crimeOptions[categorySelect.value]) {
+        crimeOptions[categorySelect.value].forEach(type => {
+          let opt = document.createElement("option");
+          opt.value = type;
+          opt.textContent = type;
+          typeSelect.appendChild(opt);
+        });
+      }
+    });
+
+    // --- Blockchain Implementation ---
+    class Block {
+      constructor(index, timestamp, data, prevHash = "") {
+        this.index = index;
+        this.timestamp = timestamp;
+        this.data = data;
+        this.prevHash = prevHash;
+        this.hash = this.calculateHash();
+      }
+      calculateHash() {
+        return btoa(this.index + this.timestamp + JSON.stringify(this.data) + this.prevHash);
+      }
+    }
+
+    class Blockchain {
+      constructor() {
+        this.chain = [this.createGenesisBlock()];
+      }
+      createGenesisBlock() {
+  const mockData = {
+    category: "Property",
+    type: "Burglary",
+    location: "Salem",
+    description: "Mock crime record for demo"
+  };
+  return new Block(0, new Date().toLocaleString(), mockData, "0");
+}
+
+      getLatestBlock() {
+        return this.chain[this.chain.length - 1];
+      }
+      addBlock(newBlock) {
+        newBlock.prevHash = this.getLatestBlock().hash;
+        newBlock.hash = newBlock.calculateHash();
+        this.chain.push(newBlock);
+      }
+    }
+
+    const crimeChain = new Blockchain();
+
+    // --- Form Handling ---
+    document.getElementById("crimeForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const category = document.getElementById("crimeCategory").value;
+  const type = document.getElementById("crimeType").value;
+  const location = document.getElementById("location").value;
+  const description = document.getElementById("description").value;
+const crimeDateTime = document.getElementById("crimeDateTime").value;
+const formattedCrimeDateTime = new Date(crimeDateTime).toLocaleString("en-GB"); 
+
+const data = { category, type, location, description, crimeDateTime: formattedCrimeDateTime };
+
+  crimeChain.addBlock(new Block(crimeChain.chain.length, new Date().toLocaleString(), data));
+
+  displayBlockchain();
+  updatePrediction(type);
+  updateChart();
+
+  this.reset();
+  typeSelect.innerHTML = "<option value=''>--Select--</option>";
+});
+
+
+    // --- Display Blockchain ---
+   // Helper function to shorten hashes
+function shortenHash(hash) {
+  if (!hash) return "";
+  return hash.substring(0, 10) + "..." + hash.substring(hash.length - 6);
+}
+
+function displayBlockchain() {
+  const container = document.getElementById("blockchain");
+  container.innerHTML = "";
+  crimeChain.chain.forEach(block => {
+    const div = document.createElement("div");
+    div.className = "block";
+   div.innerHTML = `
+  <div class="block-header">
+    <span><b>#${block.index}</b></span>
+    <span class="time">🕒 Reported: ${block.timestamp}</span>
+  </div>
+  <div class="block-body">
+    <p><b>Crime Date/Time:</b> ${block.data.crimeDateTime || "N/A"}</p>
+    <p><b>Category:</b> ${block.data.category}</p>
+    <p><b>Type:</b> ${block.data.type}</p>
+    <p><b>Location:</b> ${block.data.location}</p>
+  </div>
+  <div class="block-footer">
+    <p><b>Hash:</b> <span title="${block.hash}">${shortenHash(block.hash)}</span></p>
+    <p><b>PrevHash:</b> <span title="${block.prevHash}">${shortenHash(block.prevHash)}</span></p>
+  </div>
+`;
+
+    container.appendChild(div);
+  });
+}
+
+
+
+    // --- Prediction Simulation ---
+   function updatePrediction(type) {
+  const predEl = document.getElementById("prediction");
+  let predictionText = "";
+  predEl.className = ""; // reset classes
+
+  if (["Theft", "Burglary", "Shoplifting"].includes(type)) {
+    predictionText = "Moderate Risk (Common Property Crime)";
+    predEl.classList.add("status-moderate");
+  } else if (["Murder", "Kidnapping", "Sexual Assault"].includes(type)) {
+    predictionText = "High Risk (Serious Violent Crime)";
+    predEl.classList.add("status-high");
+  } else {
+    predictionText = "Low Risk";
+    predEl.classList.add("status-low");
+  }
+
+  predEl.textContent = predictionText;
+}
+
+
+    // --- Dashboard Chart ---
+    const ctx = document.getElementById("crimeChart").getContext("2d");
+    const chartData = {
+      labels: ["Property Crimes", "Violent Crimes"],
+      datasets: [{
+        label: "Crime Reports",
+        data: [0, 0],
+        backgroundColor: ["#1f6feb", "#f85149"]
+      }]
+    };
+    const crimeChart = new Chart(ctx, {
+      type: "bar",
+      data: chartData,
+      options: { responsive: false }
+    });
+
+    function updateChart() {
+      let propertyCount = crimeChain.chain.filter(b => b.data.category === "Property").length;
+      let violentCount = crimeChain.chain.filter(b => b.data.category === "Violent").length;
+      chartData.datasets[0].data = [propertyCount, violentCount];
+      crimeChart.update();
+    }
+
+    // Display initial chain
+    displayBlockchain();
+  </script>
+</body>
+</html>
